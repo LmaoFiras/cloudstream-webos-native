@@ -68,7 +68,10 @@ void LibraryStore::save() {
         if (seq <= w->written[key]) return;
         w->written[key] = seq;
         wnk::storage::BlobStore blobs(*kv, kMaxBytes);
-        if (blobs.put(key, data) != wnk::storage::Status::Ok) WNK_LOGW("csweb", "library: not saved (%zu bytes)", data.size());
+        const auto status = blobs.put(key, data);
+        if (status != wnk::storage::Status::Ok)
+            WNK_LOGW("csweb", "library: not saved (%zu bytes, key=%s, status=%s)",
+                     data.size(), key.c_str(), wnk::storage::status_name(status));
     });
 }
 
