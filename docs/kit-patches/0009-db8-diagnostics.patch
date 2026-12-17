@@ -1,0 +1,27 @@
+diff --git a/storage/src/kv.cpp b/storage/src/kv.cpp
+index 0000000..0000000 100644
+--- a/storage/src/kv.cpp
++++ b/storage/src/kv.cpp
+@@ -205,10 +205,15 @@ class Db8Store final : public KeyValueStore {
+     // Sends one DB8 call. Ok only when the bus call succeeded and DB8 answered returnValue:true.
+     Status call(const std::string &method, const json &payload, json *reply) {
+         std::string text;
+-        if (!transport_->call(method, payload.dump(), &text)) return Status::Unavailable;
++        if (!transport_->call(method, payload.dump(), &text)) {
++            WNK_LOGW("storage", "DB8 %s: Luna transport returned no reply", method.c_str());
++            return Status::Unavailable;
++        }
+         json r = json::parse(text, nullptr, false);
+-        if (r.is_discarded() || !r.is_object()) return Status::Corrupt;
++        if (r.is_discarded() || !r.is_object()) {
++            WNK_LOGW("storage", "DB8 %s: malformed JSON reply", method.c_str());
++            return Status::Corrupt;
++        }
+         if (r.value("returnValue", false)) {
+             *reply = std::move(r);
+             return Status::Ok;
+         }
+         const std::string err = r.value("errorText", std::string());
++        WNK_LOGW("storage", "DB8 %s rejected request: %s", method.c_str(), err.empty() ? "(no errorText)" : err.substr(0, 240).c_str());
+         // DB8 refuses a stale or missing _rev; we always send the one we just read, so a mismatch
+         // means another writer changed the record in between.
