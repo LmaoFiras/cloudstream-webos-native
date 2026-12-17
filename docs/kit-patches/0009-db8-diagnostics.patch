@@ -2,7 +2,7 @@ diff --git a/storage/src/kv.cpp b/storage/src/kv.cpp
 index 0000000..0000000 100644
 --- a/storage/src/kv.cpp
 +++ b/storage/src/kv.cpp
-@@ -205,10 +205,15 @@ class Db8Store final : public KeyValueStore {
+@@ -205,12 +205,19 @@ class Db8Store final : public KeyValueStore {
      // Sends one DB8 call. Ok only when the bus call succeeded and DB8 answered returnValue:true.
      Status call(const std::string &method, const json &payload, json *reply) {
          std::string text;
