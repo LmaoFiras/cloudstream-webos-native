@@ -1,7 +1,7 @@
 diff --git a/apps/csweb-tv/src/library/library_store.cpp b/apps/csweb-tv/src/library/library_store.cpp
 --- a/apps/csweb-tv/src/library/library_store.cpp
 +++ b/apps/csweb-tv/src/library/library_store.cpp
-@@ -57,7 +57,9 @@ void LibraryStore::save() {
+@@ -57,5 +57,7 @@ void LibraryStore::save() {
          if (seq <= w->written[key]) return;
          w->written[key] = seq;
          wnk::storage::BlobStore blobs(*kv, kMaxBytes);
